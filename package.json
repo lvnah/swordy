@@ -1,0 +1,16 @@
+{
+  "name": "swordy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Action-RPG multijoueur navigateur - diorama 3D isometrique",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "three": "0.169.0",
+    "ws": "8.18.0"
+  }
+}
