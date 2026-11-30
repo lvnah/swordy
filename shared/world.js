@@ -151,6 +151,7 @@ export const ROOMS = {
   '1,1': {
     name: 'Autel Oublié',
     biome: 'autel',
+    minLevel: 3,
     tiles: [
       '#######ggg#######',
       '#...............#',

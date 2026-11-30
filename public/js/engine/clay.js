@@ -97,9 +97,3 @@ export function softShadowTexture(size = 256) {
   geos.set(key, tex);
   return tex;
 }
-
-export function disposeGroup(group) {
-  group.traverse((o) => {
-    if (o.isMesh && o.geometry && o.geometry.userData?.oneShot) o.geometry.dispose();
-  });
-}

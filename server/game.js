@@ -93,25 +93,52 @@ export class Game {
   onMove(p, msg) {
     if (p.dead) return;
     const t = now();
-    const dt = clamp(t - p.lastPos, 0.001, 0.5);
+    const dt = clamp(t - p.lastPos, 0.001, 0.2);
     p.lastPos = t;
-    const maxStep = PLAYER_SPEED * MAX_SPEED_FACTOR * dt + 0.5;
+    const maxStep = PLAYER_SPEED * MAX_SPEED_FACTOR * dt + 0.25;
     let nx = Number(msg.x), ny = Number(msg.y);
     if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
-    const dx = nx - p.x, dy = ny - p.y;
+    let dx = nx - p.x, dy = ny - p.y;
     const dist = Math.hypot(dx, dy);
-    if (dist > maxStep) { // anti-triche : on borne le déplacement
+    if (dist > maxStep) {               // anti-triche : vitesse bornée
       nx = p.x + (dx / dist) * maxStep;
       ny = p.y + (dy / dist) * maxStep;
+      dx = nx - p.x; dy = ny - p.y;
     }
     const room = getRoom(p.room);
-    const fixed = resolveCollision(room, clamp(nx, 0.2, TILES_W - 0.2), clamp(ny, 0.2, TILES_H - 0.2), PLAYER_RADIUS);
+    // ...et trajet refusé s'il traverse un obstacle (pas de passe-muraille)
+    const reach = this.sweep(p.room, p.x, p.y, dx / (Math.hypot(dx, dy) || 1), dy / (Math.hypot(dx, dy) || 1),
+      Math.hypot(dx, dy), PLAYER_RADIUS);
+    const fixed = resolveCollision(room, clamp(reach.x, 0.2, TILES_W - 0.2), clamp(reach.y, 0.2, TILES_H - 0.2), PLAYER_RADIUS);
     p.x = fixed.x; p.y = fixed.y;
     if (Number.isFinite(msg.f)) p.facing = msg.f;
     p.anim = msg.a === 'run' ? 'run' : (p.animUntil > t ? p.anim : 'idle');
 
     const gate = checkGate(p.room, p.x, p.y);
-    if (gate) this.movePlayerToRoom(p, gate.to, gate.x, gate.y);
+    if (!gate) return;
+
+    const dest = getRoom(gate.to);
+    if (dest?.minLevel && p.level < dest.minLevel) {
+      // on repousse le joueur devant le passage et on le prévient (au plus une fois / 2 s)
+      const nudge = this.gateNudge(gate);
+      const back = resolveCollision(room, p.x + nudge.x, p.y + nudge.y, PLAYER_RADIUS);
+      p.x = back.x; p.y = back.y; p.lastPos = t;
+      this.send(p, { t: 'snap', x: p.x, y: p.y, dur: 0.12 });
+      if ((p.nextGateWarn || 0) <= t) {
+        p.nextGateWarn = t + 2;
+        this.send(p, { t: 'blocked', room: gate.to, name: dest.name, minLevel: dest.minLevel });
+      }
+      return;
+    }
+    this.movePlayerToRoom(p, gate.to, gate.x, gate.y);
+  }
+
+  /** Décalage appliqué pour écarter un joueur refusé à l'entrée d'un passage. */
+  gateNudge(gate) {
+    if (gate.x === 1.0) return { x: -0.9, y: 0 };            // on venait de l'est
+    if (gate.x === TILES_W - 1.0) return { x: 0.9, y: 0 };   // on venait de l'ouest
+    if (gate.y === 1.0) return { x: 0, y: -0.9 };
+    return { x: 0, y: 0.9 };
   }
 
   movePlayerToRoom(p, key, x, y) {

@@ -132,6 +132,10 @@ const net = createNet({
     hud.setVitals(me);
   },
 
+  blocked(msg) {
+    hud.toast(`${msg.name} — niveau ${msg.minLevel} requis`, 'warn');
+  },
+
   dead() {
     me.dead = true;
     document.querySelector('#death').classList.add('show');
@@ -556,8 +560,13 @@ document.querySelector('#start-form').addEventListener('submit', (e) => {
   canvas.focus();
 });
 
-// Sonde d'inspection (console du navigateur) : position, salle, vitalité.
+// Sonde d'inspection (console du navigateur).
 window.__swordy = me;
+window.__debug = {
+  get monsters() { return [...monsters.values()].map((m) => ({ x: +m.cur.x.toFixed(2), y: +m.cur.y.toFixed(2), mode: m.mode })); },
+  get players() { return remotes.size + 1; },
+  get cooldowns() { return cooldowns; },
+};
 
 loadRoom('0,0');
 loop();
