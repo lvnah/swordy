@@ -4,7 +4,9 @@ Action-RPG multijoueur jouable dans le navigateur : rendu 3D isométrique « dio
 miniature » (Three.js), monde découpé en salles interconnectées à la manière de Dofus,
 et combat **en temps réel** synchronisé entre joueurs via WebSocket.
 
-![aperçu](docs/preview.png)
+![La Cour du Sanctuaire](docs/preview.png)
+
+![Combat dans la Galerie des Arches](docs/gallery.png)
 
 ## Démarrer
 
@@ -29,6 +31,16 @@ Puis ouvrez http://localhost:3000 — ouvrez-le dans deux onglets pour tester le
 | `Tab` / `X` | changer d'arme |
 
 Survoler une icône de sort affiche son indicateur de portée au sol.
+
+## Tests
+
+```bash
+npm test
+```
+
+`tests/smoke.mjs` lance son propre serveur et pilote deux clients WebSocket : protocole,
+passages entre salles, visibilité mutuelle, dégâts, cooldowns, XP, butin, verrou de
+niveau et contrôles anti-triche (18 vérifications).
 
 ## Contenu actuel
 
