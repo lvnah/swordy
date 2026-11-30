@@ -127,10 +127,14 @@ try {
   check('pièces ramassées', alice.me.gold > 0, `or=${alice.me.gold}`);
 
   /* ---------------------------------------------- verrou de niveau */
-  await alice.walk(8.5, 11.5);
-  await alice.walk(8.5, 12.9);
-  await sleep(300);
-  const blocked = alice.events.find((e) => e.t === 'blocked');
+  // (les monstres peuvent ralentir le trajet : on retente jusqu'à toucher le passage)
+  let blocked = null;
+  for (let i = 0; i < 6 && !blocked; i++) {
+    await alice.walk(8.5, 11.5);
+    await alice.walk(8.5, 12.9);
+    await sleep(300);
+    blocked = alice.events.find((e) => e.t === 'blocked');
+  }
   check('Autel verrouillé sous le niveau 3', alice.room === '1,0' && !!blocked,
     blocked ? `niveau ${blocked.minLevel} requis` : `salle=${alice.room}`);
 
