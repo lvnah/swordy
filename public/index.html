@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Swordy — Action RPG multijoueur</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🗡️</text></svg>">
+<link rel="stylesheet" href="/css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-biome="sanctuaire">
+
+<canvas id="view" tabindex="0"></canvas>
+<div id="labels"></div>
+<div id="hurt"></div>
+
+<!-- Carte de salle -->
+<div id="room-card">
+  <span id="room-coords">[0,0]</span>
+  <strong id="room-name">Cour du Sanctuaire</strong>
+</div>
+
+<!-- Bandeau d'état -->
+<div id="top-right">
+  <span id="net-status" class="offline">Connexion…</span>
+  <span class="pill">👥 <b id="player-count">1</b></span>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="panel vitals">
+    <div class="avatar"><span id="level">1</span></div>
+    <div class="bars">
+      <div class="bar hp"><i id="hp-fill"></i><span id="hp-text">100 / 100</span></div>
+      <div class="bar xp"><i id="xp-fill"></i><span id="xp-text">0 / 60 XP</span></div>
+    </div>
+  </div>
+
+  <div class="panel skills">
+    <div class="skill ready" data-index="0">
+      <kbd>1</kbd><span class="cd"></span><span class="cd-text"></span>
+      <span class="skill-name">Taillade</span>
+    </div>
+    <div class="skill ready" data-index="1">
+      <kbd>2</kbd><span class="cd"></span><span class="cd-text"></span>
+      <span class="skill-name">Tourbillon</span>
+    </div>
+    <div class="skill ready" data-index="2">
+      <kbd>3</kbd><span class="cd"></span><span class="cd-text"></span>
+      <span class="skill-name">Charge</span>
+    </div>
+  </div>
+
+  <div class="panel gear">
+    <div id="weapon-name">🗡️ Épée courte</div>
+    <div id="weapon-list"></div>
+    <div class="hint">Tab / X — changer d'arme</div>
+  </div>
+
+  <div class="panel purse">
+    <div class="coin">🪙 <b id="gold">0</b></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Mort -->
+<div id="death">
+  <div class="card">
+    <h2>Vous êtes tombé…</h2>
+    <p>Retour au Sanctuaire dans quelques instants.</p>
+  </div>
+</div>
+
+<!-- Écran titre -->
+<div id="start">
+  <form id="start-form" class="card">
+    <h1>Swordy</h1>
+    <p class="tag">Action-RPG multijoueur — diorama isométrique</p>
+    <input id="name-input" maxlength="16" placeholder="Votre pseudo" autocomplete="off" spellcheck="false">
+    <button type="submit">Entrer dans le Sanctuaire</button>
+    <ul class="keys">
+      <li><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer</li>
+      <li><kbd>Clic</kbd> aller à la case</li>
+      <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> compétences · <kbd>Clic droit</kbd> attaque</li>
+      <li><kbd>Tab</kbd> changer d'arme</li>
+    </ul>
+  </form>
+</div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
